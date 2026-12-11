@@ -1,0 +1,1348 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #0f0500;
+    color: #000000;
+}
+
+.app-container {
+    max-width: 390px;
+    margin: 0 auto;
+    background: #0f0500;
+    min-height: 100vh;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+}
+
+.main-content {
+    padding: 0 !important;
+}
+/* Buttons with borders only */
+button, .btn, .cuisine-card, .recipe-card, .folder-card, .auth-btn, .get-started-btn, .google-btn {
+    border: 1px solid #cccccc;
+    background: #ffffff;
+    color: #000000;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+button:active, .btn:active, .cuisine-card:active {
+    background: #f5f5f5;
+}
+
+/* Placeholders (instead of emojis) */
+.recipe-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #f0f0f0;
+    margin: 0 auto 10px;
+    border-radius: 10px;
+    border: 1px solid #cccccc;
+}
+
+.recipe-placeholder-large {
+    width: 120px;
+    height: 120px;
+    background: #f0f0f0;
+    margin: 0 auto 15px;
+    border-radius: 60px;
+    border: 1px solid #cccccc;
+}
+
+.recipe-placeholder-small {
+    width: 60px;
+    height: 60px;
+    background: #f0f0f0;
+    margin: 0 auto 8px;
+    border-radius: 8px;
+    border: 1px solid #cccccc;
+}
+
+.result-placeholder {
+    width: 50px;
+    height: 50px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    border: 1px solid #cccccc;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    background: #f0f0f0;
+    border-radius: 40px;
+    margin: 0 auto 15px;
+    border: 1px solid #cccccc;
+}
+
+.empty-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+    background: #f0f0f0;
+    border-radius: 30px;
+}
+
+/* Welcome Screen */
+.welcome-screen {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.logo-icon {
+    width: 80px;
+    height: 80px;
+    background: #f0f0f0;
+    border-radius: 40px;
+    margin: 0 auto 20px;
+}
+
+.brand-name {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.welcome-buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.google-btn, .get-started-btn {
+    padding: 15px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.login-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+/* Auth Screens */
+.auth-screen {
+    padding: 20px;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #000;
+    font-size: 16px;
+    display: inline-block;
+    margin-bottom: 30px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.auth-btn {
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+.forgot-link {
+    text-align: right;
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+/* Homepage */
+.home-header {
+    margin-bottom: 25px;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+/* Cuisine Grid */
+.cuisine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.cuisine-card {
+    padding: 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Recipe Horizontal Scroll */
+.recipe-horizontal {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 5px 0;
+    scrollbar-width: thin;
+}
+
+.recipe-card {
+    flex-shrink: 0;
+    width: 120px;
+    padding: 15px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.recipe-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #000;
+}
+
+/* Folder Grid */
+.folder-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.folder-card {
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.folder-icon {
+    width: 40px;
+    height: 40px;
+    background: #f0f0f0;
+    margin: 0 auto 10px;
+    border-radius: 8px;
+}
+
+.folder-name {
+    font-size: 14px;
+}
+
+.add-folder {
+    background: #fafafa;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 390px;
+    margin: 0 auto;
+    background: #ffffff;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0 20px;
+    border-top: 1px solid #e5e5e5;
+    z-index: 1000;
+}
+
+.nav-item {
+    text-align: center;
+    text-decoration: none;
+    color: #999;
+    transition: all 0.3s;
+}
+
+.nav-item.active {
+    color: #000;
+}
+
+.nav-icon-img {
+    width: 24px;
+    height: 24px;
+    display: block;
+    margin: 0 auto 4px;
+}
+
+.nav-label {
+    font-size: 11px;
+}
+
+/* Cuisine View */
+.cuisine-header {
+    margin-bottom: 25px;
+}
+
+.region-section {
+    margin-bottom: 30px;
+}
+
+.region-section h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.recipe-grid-card {
+    padding: 15px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    border: 1px solid #cccccc;
+}
+
+.recipe-grid-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #000;
+    margin-bottom: 5px;
+}
+
+.recipe-grid-time {
+    font-size: 11px;
+    color: #999;
+}
+
+/* Recipe Detail */
+.recipe-hero {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.recipe-title-large {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.recipe-meta {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.meta-badge {
+    padding: 5px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.favorite-btn {
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.favorite-btn.active {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+}
+
+.recipe-section {
+    margin-bottom: 25px;
+}
+
+.recipe-section h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.ingredients-list {
+    margin-bottom: 15px;
+}
+
+.ingredient-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eeeeee;
+    cursor: pointer;
+}
+
+.ingredient-name {
+    font-size: 16px;
+}
+
+.ingredient-quantity {
+    color: #999;
+    font-size: 14px;
+}
+
+.add-icon {
+    color: #999;
+}
+
+.add-all-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #cccccc;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.step-text {
+    flex: 1;
+    line-height: 1.5;
+}
+
+.speak-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* Search */
+.search-header {
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-input {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.search-btn {
+    padding: 15px 20px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.search-result-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    text-decoration: none;
+}
+
+.result-info {
+    flex: 1;
+}
+
+.result-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 5px;
+}
+
+.result-cuisine {
+    font-size: 12px;
+    color: #999;
+}
+
+.no-results {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+/* Create Recipe */
+.create-screen h1 {
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.ingredient-row,
+.step-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+}
+
+.ingredient-row input {
+    flex: 1;
+}
+
+.step-row textarea {
+    flex: 1;
+}
+
+.remove-btn {
+    background: #fff;
+    border: 1px solid #ff4444;
+    color: #ff4444;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.add-item-btn {
+    background: #fff;
+    border: 1px solid #cccccc;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #000;
+    background: #000;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+/* Shopping List */
+.shopping-screen h1 {
+    margin-bottom: 25px;
+}
+
+.shopping-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.shopping-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+}
+
+.shopping-item.checked {
+    opacity: 0.6;
+}
+
+.shopping-item.checked .item-name {
+    text-decoration: line-through;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.item-quantity {
+    font-size: 12px;
+    color: #999;
+}
+
+.item-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.check-btn, .delete-btn {
+    text-decoration: none;
+    font-size: 18px;
+    padding: 5px;
+}
+
+.clear-all-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ff4444;
+    background: #fff;
+    color: #ff4444;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.empty-shopping {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-hint {
+    font-size: 12px;
+    color: #999;
+    margin-top: 10px;
+}
+
+/* Profile */
+.profile-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    flex: 1;
+    text-align: center;
+    padding: 15px;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #666;
+}
+
+.profile-section {
+    margin-bottom: 20px;
+}
+
+.profile-section h3 {
+    margin-bottom: 10px;
+}
+
+.profile-recipe-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-recipe-item {
+    display: block;
+    padding: 12px;
+    border: 1px solid #eeeeee;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #000;
+}
+
+.logout-btn {
+    display: block;
+    text-align: center;
+    padding: 15px;
+    border: 1px solid #ff4444;
+    background: #fff;
+    color: #ff4444;
+    border-radius: 10px;
+    text-decoration: none;
+    margin-top: 20px;
+}
+
+.empty-text {
+    color: #999;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ============ FLASH MESSAGES - OVERLAY ON TOP ============ */
+
+.flash-wrapper {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: calc(100% - 32px);
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.alert {
+    pointer-events: auto;
+    background: rgba(15, 5, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    border-left: 3px solid;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-width: 200px;
+    max-width: 350px;
+    animation: flashSlideDown 0.3s ease forwards, flashFadeOut 0.3s ease 2.7s forwards;
+}
+
+.alert-success {
+    border-left-color: #4CAF50;
+    background: rgba(76, 175, 80, 0.15);
+    color: #4CAF50;
+}
+
+.alert-error {
+    border-left-color: #f44336;
+    background: rgba(244, 67, 54, 0.15);
+    color: #f44336;
+}
+
+.alert-warning {
+    border-left-color: #ff9800;
+    background: rgba(255, 152, 0, 0.15);
+    color: #ff9800;
+}
+
+.alert-info {
+    border-left-color: #2196F3;
+    background: rgba(33, 150, 243, 0.15);
+    color: #2196F3;
+}
+
+.flash-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.flash-close:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+@keyframes flashSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes flashFadeOut {
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+        visibility: hidden;
+    }
+}
+
+/* Custom Modal - Dark Theme */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-container {
+    background: rgba(15, 5, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    max-width: 300px;
+    width: 90%;
+    padding: 24px 20px 20px;
+    text-align: center;
+    animation: modalSlideUp 0.3s ease;
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.modal-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.modal-message {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.modal-cancel {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+}
+
+.modal-cancel:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.modal-confirm {
+    background: #C0392B;
+    color: #fff;
+}
+
+.modal-confirm:hover {
+    background: #a93226;
+}
+
+.modal-danger {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.modal-danger:hover {
+    background: rgba(244, 67, 54, 0.3);
+}
+
+/* Custom Modal for Folder Creation */
+.folder-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.folder-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.folder-modal {
+    background: rgba(15, 5, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    width: 90%;
+    max-width: 320px;
+    padding: 24px;
+    animation: modalSlideUp 0.3s ease;
+}
+
+.folder-modal-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.folder-modal-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.folder-modal-message {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.folder-modal-input {
+    width: 100%;
+    padding: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.folder-modal-input:focus {
+    outline: none;
+    border-color: #C0392B;
+}
+
+.folder-modal-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.folder-modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-align: center;
+}
+
+.folder-modal-cancel {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+}
+
+.folder-modal-cancel:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.folder-modal-create {
+    background: #C0392B;
+    color: #fff;
+}
+
+.folder-modal-create:hover {
+    background: #a93226;
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Folder card with delete button */
+.folder-card-wrapper {
+    position: relative;
+}
+
+.folder-delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.5);
+    border: none;
+    border-radius: 20px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.folder-delete-btn:hover {
+    background: #C0392B;
+    color: white;
+}
+
+/* Delete Confirmation Modal */
+.delete-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 20001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.delete-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.delete-modal {
+    background: rgba(15, 5, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    width: 90%;
+    max-width: 320px;
+    padding: 24px;
+    animation: modalSlideUp 0.3s ease;
+}
+
+.delete-modal-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.delete-modal-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.delete-modal-message {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.delete-modal-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.delete-modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-align: center;
+}
+
+.delete-modal-cancel {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+}
+
+.delete-modal-cancel:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.delete-modal-confirm {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.delete-modal-confirm:hover {
+    background: rgba(244, 67, 54, 0.3);
+}
+
+/* Dark theme dropdowns - fix white background issue */
+select,
+.form-group select {
+    background: rgba(15, 5, 0, 0.95) !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    color: #ffffff !important;
+    cursor: pointer;
+}
+
+select option,
+.form-group select option {
+    background: #1a0a00 !important;
+    color: #ffffff !important;
+}
+
+select option:hover,
+.form-group select option:hover {
+    background: #C0392B !important;
+}
+
+/* Remove emojis from select options */
+select option::before {
+    content: none !important;
+}
+
+/* Add to Folder Modal - Recipe Detail Page */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 20000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-container {
+    background: rgba(15, 5, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    width: 90%;
+    max-width: 320px;
+    padding: 24px;
+    animation: modalSlideUp 0.3s ease;
+}
+
+.modal-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.modal-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.modal-message {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.folders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.folder-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+}
+
+.folder-option-name {
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+}
+
+.folder-option-add {
+    background: #C0392B;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-align: center;
+}
+
+.modal-cancel {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.empty-state {
+    color: rgba(255,255,255,0.3);
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+}
+
+.container, main, h1, h2, h3, label, p {
+    color: #ffffff !important;
+}
+
+.container a {
+    color: #C0392B !important; /* Makes the links red so they stand out */
+}

@@ -1,51 +1,107 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - DishlyApp</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/DishlyApp.styles.css" asp-append-version="true" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>@ViewData["Title"] - Dishly</title>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <link rel="icon" type="image/png" href="~/icons/Dishly.png" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">DishlyApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
+    <div class="app-container">
+        <div class="main-content">
+
+            @if (TempData["Success"] != null || TempData["Error"] != null)
+            {
+                <div class="flash-wrapper">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-error">@TempData["Error"]</div>
+                    }
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+            }
+
             @RenderBody()
-        </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - DishlyApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+        var isAuthPage = (controller == "Home" && action == "Welcome")
+                      || (controller == "Account" && (action == "Login" || action == "Register"));
+        var showNav = User.Identity?.IsAuthenticated == true && !isAuthPage;
+
+        string NavColor(string c, string a) =>
+            (controller == c && action == a) ? "#C0392B" : "rgba(255,255,255,0.3)";
+        string NavOpacity(string c, string a) =>
+            (controller == c && action == a) ? "1" : "0.3";
+    }
+
+    @if (showNav)
+    {
+        <div class="bottom-nav" style="
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            background: rgba(15,5,0,0.97);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 10px 0 20px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            ">
+            <a asp-controller="Home" asp-action="Index"
+               style="text-align:center; text-decoration:none; color: @NavColor("Home", "Index");">
+                <img src="~/icons/home.png"
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Home", "Index");">
+                <span style="font-size:10px;">Home</span>
+            </a>
+
+            <a asp-controller="Recipes" asp-action="Search"
+               style="text-align:center; text-decoration:none; color: @NavColor("Recipes", "Search");">
+                <img src="~/icons/search.png"
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipes", "Search");">
+                <span style="font-size:10px;">Search</span>
+            </a>
+
+            <a asp-controller="Recipes" asp-action="Create"
+               style="text-align:center; text-decoration:none; color: @NavColor("Recipes", "Create");">
+                <img src="~/icons/create.png"
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipes", "Create");">
+                <span style="font-size:10px;">Create</span>
+            </a>
+
+            <a asp-controller="ShoppingList" asp-action="Index"
+               style="text-align:center; text-decoration:none; color: @NavColor("ShoppingList", "Index");">
+                <img src="~/icons/shopping.png"
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("ShoppingList", "Index");">
+                <span style="font-size:10px;">Shopping</span>
+            </a>
+
+            <a asp-controller="Profile" asp-action="Index"
+               style="text-align:center; text-decoration:none; color: @NavColor("Profile", "Index");">
+                <img src="~/icons/profile.png"
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Profile", "Index");">
+                <span style="font-size:10px;">Profile</span>
+            </a>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    }
+
+    <script src="~/script.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

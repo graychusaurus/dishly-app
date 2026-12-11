@@ -6,13 +6,15 @@ namespace DishlyApp.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    public IActionResult Welcome()
     {
         return View();
     }
 
-    public IActionResult Privacy()
+    public IActionResult Index()
     {
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToAction("Welcome");
         return View();
     }
 
