@@ -15,10 +15,22 @@ namespace DishlyApp.Controllers
             _context = context;
         }
 
-        // GET: /Recipe
-        public async Task<IActionResult> Index()
+        // GET: /Recipes
+        public async Task<IActionResult> Index(string? query)
         {
-            var recipes = await _context.Recipes
+            var recipeQuery = _context.Recipes.AsQueryable();
+            var searchTerm = query?.Trim();
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                var escapedTerm = searchTerm.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+                var pattern = $"%{escapedTerm}%";
+                recipeQuery = recipeQuery.Where(recipe =>
+                    EF.Functions.ILike(recipe.Title, pattern, "\\") ||
+                    (recipe.Category != null && EF.Functions.ILike(recipe.Category, pattern, "\\")));
+            }
+
+            ViewData["CurrentFilter"] = searchTerm;
+            var recipes = await recipeQuery
                 .Include(r => r.Ingredients)
                 .Include(r => r.Steps)
                 .OrderByDescending(r => r.CreatedAt)

@@ -36,6 +36,8 @@
     @{
         var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
         var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        var page = ViewContext.RouteData.Values["page"]?.ToString();
+        var isProfilePage = page?.StartsWith("/Account/Manage/", StringComparison.OrdinalIgnoreCase) == true;
 
         var isAuthPage = (controller == "Home" && action == "Welcome")
                       || (controller == "Account" && (action == "Login" || action == "Register"));
@@ -63,38 +65,38 @@
             z-index: 1000;
             backdrop-filter: blur(10px);
             ">
-            <a asp-controller="Home" asp-action="Index"
+            <a asp-area="" asp-controller="Home" asp-action="Index"
                style="text-align:center; text-decoration:none; color: @NavColor("Home", "Index");">
                 <img src="~/icons/home.png"
                      style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Home", "Index");">
                 <span style="font-size:10px;">Home</span>
             </a>
 
-            <a asp-controller="Recipe" asp-action="Search"
-               style="text-align:center; text-decoration:none; color: @NavColor("Recipe", "Search");">
+            <a asp-area="" asp-controller="Recipes" asp-action="Index"
+               style="text-align:center; text-decoration:none; color: @NavColor("Recipes", "Index");">
                 <img src="~/icons/search.png"
-                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipe", "Search");">
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipes", "Index");">
                 <span style="font-size:10px;">Search</span>
             </a>
 
-            <a asp-controller="Recipe" asp-action="Create"
-               style="text-align:center; text-decoration:none; color: @NavColor("Recipe", "Create");">
+            <a asp-area="" asp-controller="Recipes" asp-action="Create"
+               style="text-align:center; text-decoration:none; color: @NavColor("Recipes", "Create");">
                 <img src="~/icons/create.png"
-                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipe", "Create");">
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Recipes", "Create");">
                 <span style="font-size:10px;">Create</span>
             </a>
 
-            <a asp-controller="ShoppingList" asp-action="Index"
+            <a asp-area="" asp-controller="ShoppingList" asp-action="Index"
                style="text-align:center; text-decoration:none; color: @NavColor("ShoppingList", "Index");">
                 <img src="~/icons/shopping.png"
                      style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("ShoppingList", "Index");">
                 <span style="font-size:10px;">Shopping</span>
             </a>
 
-            <a asp-controller="Profile" asp-action="Index"
-               style="text-align:center; text-decoration:none; color: @NavColor("Profile", "Index");">
+            <a asp-area="Identity" asp-page="/Account/Manage/Index"
+               style="text-align:center; text-decoration:none; color: @(isProfilePage ? "#C0392B" : "rgba(255,255,255,0.3)");">
                 <img src="~/icons/profile.png"
-                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@NavOpacity("Profile", "Index");">
+                     style="width:22px;height:22px;display:block;margin:0 auto 3px;opacity:@(isProfilePage ? "1" : "0.3");">
                 <span style="font-size:10px;">Profile</span>
             </a>
         </div>

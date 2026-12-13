@@ -44,4 +44,9 @@ app.MapControllerRoute(
 app.MapRazorPages()
    .WithStaticAssets();
 
+app.MapGet("/Recipe/Search", (HttpRequest request) =>
+    Results.LocalRedirect("/Recipes" + request.QueryString));
+app.MapGet("/Recipe/Create", () => Results.LocalRedirect("/Recipes/Create"));
+app.MapGet("/Profile", () => Results.LocalRedirect("/Identity/Account/Manage"));
+
 app.Run();
