@@ -14,6 +14,10 @@ namespace DishlyApp.Models
 
         public string? Description { get; set; }
 
+        public string? Cuisine { get; set; }
+
+        public string? Region { get; set; }
+
         public string? Category { get; set; } // Hal. Breakfast, Lunch, Dessert
 
         public int PrepTimeMinutes { get; set; }

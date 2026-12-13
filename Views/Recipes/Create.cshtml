@@ -1,0 +1,94 @@
+@model DishlyApp.Models.Recipe
+
+@{
+    ViewData["Title"] = "Create Recipe";
+}
+
+<div style="padding: 40px 20px; max-width: 600px; margin: 0 auto;">
+    <h1 style="color: white; margin-bottom: 20px;">Create Recipe</h1>
+    
+    <form asp-action="Create" method="post" style="display: flex; flex-direction: column; gap: 15px;">
+        
+        <!-- Basic Recipe Info -->
+        <div>
+            <label style="color: white;">Title</label>
+            <input asp-for="Title" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"
+                   required />
+        </div>
+        <div>
+            <label style="color: white;">Description</label>
+            <textarea asp-for="Description"
+                      style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label style="color: white;">Cuisine</label>
+                <input asp-for="Cuisine"
+                       style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+            </div>
+            <div style="flex: 1;">
+                <label style="color: white;">Region</label>
+                <input asp-for="Region"
+                       style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+            </div>
+        </div>
+
+        <!-- Ingredients Section -->
+        <h3 style="color: white; margin-top: 20px;">Ingredients</h3>
+        <div id="ingredients-container">
+            <div class="ingredient-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <input type="text" name="ingredientNames" placeholder="Ingredient (e.g., Garlic)"
+                       style="flex: 2; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                <input type="text" name="ingredientQuantities" placeholder="Qty (e.g., 2 cloves)"
+                       style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+            </div>
+        </div>
+        <button type="button" onclick="addIngredient()"
+                style="padding: 8px; background: rgba(255,255,255,0.1); color: white; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">+
+            Add Ingredient</button>
+
+            <!-- Steps Section -->
+            <h3 style="color: white; margin-top: 10px;">Steps</h3>
+            <div id="steps-container">
+                <div class="step-row" style="margin-bottom: 10px;">
+                    <textarea name="stepInstructions" placeholder="Step 1 instructions..."
+                              style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"></textarea>
+                </div>
+            </div>
+            <button type="button" onclick="addStep()"
+                    style="padding: 8px; background: rgba(255,255,255,0.1); color: white; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">+
+                Add Step</button>
+
+                <button type="submit"
+                        style="padding: 15px; background: #C0392B; color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px;">Save
+                    Recipe</button>
+                </form>
+            </div>
+
+            @section Scripts {
+                <script>
+                    function addIngredient() {
+                        var container = document.getElementById('ingredients-container');
+                        var row = document.createElement('div');
+                        row.className = 'ingredient-row';
+                        row.style = 'display: flex; gap: 10px; margin-bottom: 10px;';
+                        row.innerHTML = `
+                                <input type="text" name="ingredientNames" placeholder="Ingredient" style="flex: 2; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                                <input type="text" name="ingredientQuantities" placeholder="Qty" style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                            `;
+                        container.appendChild(row);
+                    }
+
+                    function addStep() {
+                        var container = document.getElementById('steps-container');
+                        var row = document.createElement('div');
+                        row.className = 'step-row';
+                        row.style = 'margin-bottom: 10px;';
+                        row.innerHTML = `
+                                <textarea name="stepInstructions" placeholder="Next step instructions..." style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"></textarea>
+                            `;
+                        container.appendChild(row);
+                    }
+                </script>
+            }

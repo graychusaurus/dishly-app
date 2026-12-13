@@ -6,11 +6,11 @@ using System.Security.Claims;
 
 namespace DishlyApp.Controllers
 {
-    public class RecipeController : Controller
+    public class RecipesController : Controller
     {
         private readonly ApplicationDbContext _context;
 
-        public RecipeController(ApplicationDbContext context)
+        public RecipesController(ApplicationDbContext context)
         {
             _context = context;
         }

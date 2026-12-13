@@ -94,6 +94,9 @@ namespace DishlyApp.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Cuisine")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -102,6 +105,9 @@ namespace DishlyApp.Migrations
 
                     b.Property<int>("PrepTimeMinutes")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Region")
+                        .HasColumnType("text");
 
                     b.Property<int>("Servings")
                         .HasColumnType("integer");
