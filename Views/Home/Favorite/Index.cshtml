@@ -1,0 +1,47 @@
+@model IEnumerable<DishlyApp.Models.Favorite>
+
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<div class="container mt-4">
+    <h2>My Favorite Recipes</h2>
+    <hr />
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Wala ka pang naka-save na favorite recipes.</p>
+        <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary">Browse Recipes</a>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var fav in Model)
+            {
+                if (fav.Recipe != null)
+                {
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            @if (!string.IsNullOrEmpty(fav.Recipe.ImageUrl))
+                            {
+                                <img src="@fav.Recipe.ImageUrl" class="card-img-top" alt="@fav.Recipe.Title" style="height: 200px; object-fit: cover;">
+                            }
+                            <div class="card-body">
+                                <span class="badge bg-secondary mb-2">@fav.Recipe.Category</span>
+                                <h5 class="card-title">@fav.Recipe.Title</h5>
+                                <p class="card-text text-muted">@fav.Recipe.Description</p>
+                            </div>
+                            <div class="card-footer bg-white d-flex justify-content-between">
+                                <a asp-controller="Recipe" asp-action="Details" asp-route-id="@fav.RecipeId" class="btn btn-sm btn-outline-primary">View Recipe</a>
+                                <form asp-controller="Favorite" asp-action="Toggle" method="post">
+                                    <input type="hidden" name="recipeId" value="@fav.RecipeId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>

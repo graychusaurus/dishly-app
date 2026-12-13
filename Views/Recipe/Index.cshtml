@@ -1,0 +1,48 @@
+@model IEnumerable<DishlyApp.Models.Recipe>
+
+@{
+    ViewData["Title"] = "Recipes";
+}
+
+<div class="container mt-4" style="padding-bottom: 80px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Recipes</h2>
+        <div>
+            <a asp-controller="Favorite" asp-action="Index" class="btn btn-sm btn-outline-warning me-1">★ Favorites</a>
+            <a asp-action="Create" class="btn btn-sm btn-primary">+ Create</a>
+        </div>
+    </div>
+
+    <form asp-action="Search" method="get" class="input-group mb-4">
+        <input type="text" name="query" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search recipe or category..." />
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+    </form>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-12 mb-3">
+                <div class="card shadow-sm">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Title" style="height: 180px; object-fit: cover;">
+                    }
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-1">@item.Category</span>
+                        <h5 class="card-title">@item.Title</h5>
+                        <p class="card-text text-muted small">@item.Description</p>
+                        <small class="text-muted d-block mb-2">
+                            Prep: @item.PrepTimeMinutes m | Cook: @item.CookTimeMinutes m | Servings: @item.Servings
+                        </small>
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View Recipe</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Delete this recipe?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
