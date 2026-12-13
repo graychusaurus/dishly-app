@@ -18,40 +18,46 @@
     <div class="card shadow-sm p-4">
         <h2>@Model.Title <span class="badge bg-secondary fs-6">@Model.Category</span></h2>
         <p class="text-muted">@Model.Description</p>
-        <p><strong>Prep Time:</strong> @Model.PrepTimeMinutes mins | <strong>Cook Time:</strong> @Model.CookTimeMinutes mins | <strong>Servings:</strong> @Model.Servings</p>
+        <p><strong>Prep Time:</strong> @Model.PrepTimeMinutes mins | <strong>Cook Time:</strong> @Model.CookTimeMinutes
+            mins | <strong>Servings:</strong> @Model.Servings</p>
 
-        @if (!string.IsNullOrEmpty(Model.ImageUrl))
-        {
-            <img src="@Model.ImageUrl" class="img-fluid rounded mb-4" style="max-height: 350px; object-fit: cover;" />
-        }
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" class="img-fluid rounded mb-4" style="max-height: 350px; object-fit: cover;" />
+            }
 
-        <div class="row mt-3">
-            <div class="col-md-5">
-                <h4>Ingredients</h4>
-                <ul class="list-group">
-                    @foreach (var ing in Model.Ingredients)
-                    {
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><strong>@ing.Quantity</strong> @ing.Name</span>
-                            <form asp-controller="ShoppingList" asp-action="Create" method="post">
-                                <input type="hidden" name="itemName" value="@ing.Name" />
-                                <input type="hidden" name="quantity" value="@ing.Quantity" />
-                                <button type="submit" class="btn btn-sm btn-outline-success" title="Add to Shopping List">+ List</button>
-                            </form>
-                        </li>
-                    }
-                </ul>
-            </div>
+            <div class="row mt-3">
+                <div class="col-md-5">
+                    <h4>Ingredients</h4>
+                    <ul class="list-group">
+                        @foreach (var ing in Model.Ingredients)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><strong>@ing.Quantity</strong> @ing.Name</span>
+                            
+                                <!-- Updated Shopping List Button -->
+                                <form asp-controller="ShoppingList" asp-action="Create" method="post" style="display:inline;">
+                                    <input type="hidden" name="itemName" value="@ing.Name" />
+                                    <input type="hidden" name="quantity" value="@ing.Quantity" />
+                                    <button type="submit"
+                                            style="background: #C0392B; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+                                        🛒 Add to List
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </div>
 
-            <div class="col-md-7">
-                <h4>Instructions</h4>
-                <ol class="list-group list-group-numbered">
-                    @foreach (var step in Model.Steps)
-                    {
-                        <li class="list-group-item">@step.Instruction</li>
-                    }
-                </ol>
+                <div class="col-md-7">
+                    <h4>Instructions</h4>
+                    <ol class="list-group list-group-numbered">
+                        @foreach (var step in Model.Steps)
+                        {
+                            <li class="list-group-item">@step.Instruction</li>
+                        }
+                    </ol>
+                </div>
             </div>
         </div>
     </div>
-</div>

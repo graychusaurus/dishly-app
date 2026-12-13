@@ -56,7 +56,9 @@ namespace DishlyApp.Controllers
             }
 
             await _context.SaveChangesAsync();
-            return RedirectToAction("Details", "Recipe", new { id = recipeId });
+
+            // Fixed to match "RecipesController"
+            return RedirectToAction("Details", "Recipes", new { id = recipeId });
         }
     }
 }

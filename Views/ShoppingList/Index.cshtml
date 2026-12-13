@@ -1,45 +1,49 @@
 @model IEnumerable<DishlyApp.Models.ShoppingList>
-
 @{
-    ViewData["Title"] = "My Shopping List";
+    ViewData["Title"] = "Shopping List";
 }
 
-<div class="container mt-4" style="max-width: 700px;">
-    <h2>My Shopping List</h2>
-    <hr />
-
-    <!-- Form para magdagdag ng item -->
-    <form asp-action="Create" method="post" class="row g-2 mb-4">
-        <div class="col-4">
-            <input type="text" name="quantity" class="form-control" placeholder="Qty (e.g. 1 kg)" />
+<div style="padding: 40px 20px; max-width: 600px; margin: 0 auto;">
+    <h1 style="color: white; margin-bottom: 20px;">Shopping List</h1>
+    
+    @if (!Model.Any())
+    {
+        <div
+            style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
+            <p style="color: rgba(255,255,255,0.5);">Your shopping list is empty!</p>
         </div>
-        <div class="col-6">
-            <input type="text" name="itemName" class="form-control" placeholder="Item name (e.g. Chicken)" required />
-        </div>
-        <div class="col-2">
-            <button type="submit" class="btn btn-primary w-100">Add</button>
-        </div>
-    </form>
-
-    <!-- Listahan ng items -->
-    <ul class="list-group shadow-sm">
-        @foreach (var item in Model)
-        {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <form asp-action="TogglePurchased" asp-route-id="@item.Id" method="post" class="me-3">
-                        <button type="submit" class="btn btn-sm @(item.IsPurchased ? "btn-success" : "btn-outline-secondary")">
-                            @(item.IsPurchased ? "✓" : "○")
-                        </button>
-                    </form>
-                    <span class="@(item.IsPurchased ? "text-decoration-line-through text-muted" : "")">
-                        <strong>@item.Quantity</strong> @item.ItemName
-                    </span>
-                </div>
-                <form asp-action="Delete" asp-route-id="@item.Id" method="post">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                </form>
-            </li>
-        }
-    </ul>
+    }
+    else
+    {
+        <ul style="list-style-type: none; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+            @foreach (var item in Model)
+            {
+                <li
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="@(item.IsPurchased ? "text-decoration: line-through; opacity: 0.4;" : "")">
+                        <span style="font-weight: bold; font-size: 16px;">@item.ItemName</span>
+                        <span style="color: rgba(255,255,255,0.5); font-size: 14px; margin-left: 10px;">@item.Quantity</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 5px;">
+                        <!-- Toggle Form -->
+                        <form asp-action="TogglePurchased" asp-route-id="@item.Id" method="post">
+                            <button type="submit"
+                                    style="background: rgba(76,175,80,0.2); border: 1px solid #4CAF50; color: #4CAF50; padding: 6px 12px; border-radius: 5px; cursor: pointer;">
+                                @(item.IsPurchased ? "Undo" : "Check")
+                            </button>
+                        </form>
+                        
+                        <!-- Delete Form -->
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                            <button type="submit"
+                                    style="background: rgba(244,67,54,0.2); border: 1px solid #f44336; color: #f44336; padding: 6px 12px; border-radius: 5px; cursor: pointer;">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
 </div>
