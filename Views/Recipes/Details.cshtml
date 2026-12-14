@@ -1,63 +1,100 @@
-@model DishlyApp.Models.Recipe
-
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = "Recipe Details — Dishly";
+    int baseCalories = 420;
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to Recipes</a>
+<div class="container py-4" style="max-width: 900px;">
+    <div class="dishly-card overflow-hidden mb-4">
+        <!-- 1. Dish Picture at Top -->
+        <img src="~/images/adobo.jpg" alt="Classic Pork Adobo" class="w-100" style="max-height: 380px; object-fit: cover;" />
 
-        <!-- Save to Favorites Button -->
-        <form asp-controller="Favorite" asp-action="Toggle" method="post">
-            <input type="hidden" name="recipeId" value="@Model.Id" />
-            <button type="submit" class="btn btn-outline-warning">★ Save / Remove Favorite</button>
-        </form>
-    </div>
-
-    <div class="card shadow-sm p-4">
-        <h2>@Model.Title <span class="badge bg-secondary fs-6">@Model.Category</span></h2>
-        <p class="text-muted">@Model.Description</p>
-        <p><strong>Prep Time:</strong> @Model.PrepTimeMinutes mins | <strong>Cook Time:</strong> @Model.CookTimeMinutes
-            mins | <strong>Servings:</strong> @Model.Servings</p>
-
-            @if (!string.IsNullOrEmpty(Model.ImageUrl))
-            {
-                <img src="@Model.ImageUrl" class="img-fluid rounded mb-4" style="max-height: 350px; object-fit: cover;" />
-            }
-
-            <div class="row mt-3">
-                <div class="col-md-5">
-                    <h4>Ingredients</h4>
-                    <ul class="list-group">
-                        @foreach (var ing in Model.Ingredients)
-                        {
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><strong>@ing.Quantity</strong> @ing.Name</span>
-                            
-                                <!-- Updated Shopping List Button -->
-                                <form asp-controller="ShoppingList" asp-action="Create" method="post" style="display:inline;">
-                                    <input type="hidden" name="itemName" value="@ing.Name" />
-                                    <input type="hidden" name="quantity" value="@ing.Quantity" />
-                                    <button type="submit"
-                                            style="background: #C0392B; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 10px;">
-                                        🛒 Add to List
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                    </ul>
+        <div class="p-4 p-md-5">
+            <!-- 2. Difficulty Label, Time Logo, and Ratings Below Image -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge-easy">Easy to cook</span>
+                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2">⏱️ 35 mins</span>
+                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2">⭐ 4.9 (128 ratings)</span>
                 </div>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill">♡ Save Recipe</button>
+            </div>
 
-                <div class="col-md-7">
-                    <h4>Instructions</h4>
-                    <ol class="list-group list-group-numbered">
-                        @foreach (var step in Model.Steps)
-                        {
-                            <li class="list-group-item">@step.Instruction</li>
-                        }
-                    </ol>
+            <h1 class="fw-bold mb-2">Classic Pork Adobo</h1>
+            <p class="text-muted mb-4">Savory, tangy, and rich Filipino classic simmered in soy sauce, cane vinegar, and garlic.</p>
+
+            <!-- 3. Calories & Adjustable Servings (Default = 1) -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4" style="background: #FFF7F2; border: 1px solid var(--dishly-border);">
+                        <div class="small text-muted">Calories</div>
+                        <div class="fs-4 fw-bold" style="color: var(--dishly-primary);">
+                            <span id="calorieCount">@baseCalories</span> kcal
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 d-flex align-items-center justify-content-between"
+                         style="background: #FFF7F2; border: 1px solid var(--dishly-border);">
+                        <div>
+                            <div class="small text-muted">Servings</div>
+                            <div class="fw-semibold">Adjust portion</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button id="decreaseServing" type="button" class="btn btn-sm btn-outline-dark rounded-circle" style="width:34px;height:34px;">−</button>
+                            <span id="servingCount" class="fw-bold fs-5 px-2">1</span>
+                            <button id="increaseServing" type="button" class="btn btn-sm btn-dishly rounded-circle" style="width:34px;height:34px;">+</button>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <!-- 4. Ingredients -->
+            <h4 class="fw-bold mb-3">Ingredients</h4>
+            <ul class="list-group list-group-flush mb-4" id="ingredientsList">
+                <li class="list-group-item bg-transparent"><span class="scalable-qty" data-base="500">500</span> g pork belly, cubed</li>
+                <li class="list-group-item bg-transparent"><span class="scalable-qty" data-base="3">3</span> tbsp soy sauce</li>
+                <li class="list-group-item bg-transparent"><span class="scalable-qty" data-base="2">2</span> tbsp white vinegar</li>
+                <li class="list-group-item bg-transparent"><span class="scalable-qty" data-base="4">4</span> cloves garlic, minced</li>
+                <li class="list-group-item bg-transparent"><span class="scalable-qty" data-base="2">2</span> dried bay leaves</li>
+            </ul>
+
+            <!-- 5. Step-by-Step Procedure -->
+            <h4 class="fw-bold mb-3">Procedure</h4>
+            <ol class="lh-lg">
+                <li class="mb-2">Combine pork, soy sauce, garlic, and bay leaves in a pan; marinate for 20 minutes.</li>
+                <li class="mb-2">Bring to a boil over medium heat, then lower heat and simmer until pork is tender.</li>
+                <li class="mb-2">Pour in vinegar without stirring for 3 minutes, then gently stir and simmer until sauce reduces.</li>
+                <li>Serve hot with steamed rice.</li>
+            </ol>
         </div>
     </div>
+</div>
+
+@section Scripts {
+<script>
+    let servings = 1;
+    const baseCal = @baseCalories;
+
+    function updateServings() {
+        $('#servingCount').text(servings);
+        $('#calorieCount').text(baseCal * servings);
+        $('.scalable-qty').each(function () {
+            const baseQty = parseFloat($(this).data('base'));
+            const scaled = +(baseQty * servings).toFixed(2);
+            $(this).text(scaled);
+        });
+    }
+
+    $('#increaseServing').on('click', function () {
+        servings++;
+        updateServings();
+    });
+
+    $('#decreaseServing').on('click', function () {
+        if (servings > 1) {
+            servings--;
+            updateServings();
+        }
+    });
+</script>
+}

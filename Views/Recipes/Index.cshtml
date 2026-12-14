@@ -1,48 +1,167 @@
+
 @model IEnumerable<DishlyApp.Models.Recipe>
 
 @{
-    ViewData["Title"] = "Recipes";
+    ViewData["Title"] = "Explore Recipes";
 }
 
-<div class="container mt-4" style="padding-bottom: 80px;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Recipes</h2>
-        <div>
-            <a asp-controller="Favorite" asp-action="Index" class="btn btn-sm btn-outline-warning me-1">★ Favorites</a>
-            <a asp-action="Create" class="btn btn-sm btn-primary">+ Create</a>
+<div class="dishly-app">
+
+    <!-- Header -->
+    <header class="dishly-header">
+        <a asp-controller="Recipes" asp-action="Index" class="dishly-brand">
+            <span class="brand-icon">D</span>
+            <span>DISHLY</span>
+        </a>
+
+        <div class="header-actions">
+            <a asp-controller="Favorite" asp-action="Index" class="header-favorite">
+                ♥ Favorites
+            </a>
+            <a asp-controller="Recipes" asp-action="Create" class="header-add">
+                + Add Recipe
+            </a>
         </div>
-    </div>
+    </header>
 
-    <form asp-action="Index" method="get" class="input-group mb-4">
-        <input type="text" name="query" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search recipe or category..." />
-        <button type="submit" class="btn btn-outline-secondary">Search</button>
-    </form>
+    <!-- Welcome Section -->
+    <section class="dishly-welcome">
+        <div class="welcome-content">
+            <span class="welcome-label">WELCOME TO DISHLY</span>
+            <h1>What would you<br />like to cook today?</h1>
+            <p>Discover delicious recipes and find inspiration for your next meal.</p>
 
-    <div class="row">
-        @foreach (var item in Model)
+            <form asp-controller="Recipes" asp-action="Index" method="get" class="dishly-search">
+                <span>⌕</span>
+                <input type="text"
+                       name="query"
+                       value="@ViewData["CurrentFilter"]"
+                       placeholder="Search recipes, dishes, or ingredients..." />
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="welcome-image">
+            <img src="~/images/food-hero.jpg" alt="Delicious food" />
+        </div>
+    </section>
+
+    <!-- Recipe Categories -->
+    <section class="dishly-categories">
+        <div class="section-heading">
+            <div>
+                <span class="section-label">EXPLORE</span>
+                <h2>Browse recipes</h2>
+            </div>
+        </div>
+
+        <div class="category-list">
+            <a asp-action="Index" class="category-chip active">All Recipes</a>
+            <a asp-action="Index" asp-route-query="Breakfast" class="category-chip">Breakfast</a>
+            <a asp-action="Index" asp-route-query="Lunch" class="category-chip">Lunch</a>
+            <a asp-action="Index" asp-route-query="Dinner" class="category-chip">Dinner</a>
+            <a asp-action="Index" asp-route-query="Dessert" class="category-chip">Desserts</a>
+        </div>
+    </section>
+
+    <!-- All Recipes -->
+    <section class="dishly-recipes">
+
+        <div class="recipe-heading">
+            <div>
+                <span class="section-label">FIND SOMETHING DELICIOUS</span>
+                <h2>All recipes</h2>
+                <p>Explore dishes to inspire your next meal.</p>
+            </div>
+
+            <span class="recipe-count">
+                @Model.Count() recipes
+            </span>
+        </div>
+
+        @if (Model.Any())
         {
-            <div class="col-12 mb-3">
-                <div class="card shadow-sm">
-                    @if (!string.IsNullOrEmpty(item.ImageUrl))
-                    {
-                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Title" style="height: 180px; object-fit: cover;">
-                    }
-                    <div class="card-body">
-                        <span class="badge bg-secondary mb-1">@item.Category</span>
-                        <h5 class="card-title">@item.Title</h5>
-                        <p class="card-text text-muted small">@item.Description</p>
-                        <small class="text-muted d-block mb-2">
-                            Prep: @item.PrepTimeMinutes m | Cook: @item.CookTimeMinutes m | Servings: @item.Servings
-                        </small>
-                        <div class="d-flex justify-content-between">
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View Recipe</a>
-                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Delete this recipe?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                            </form>
+            <div class="recipe-grid">
+                @foreach (var recipe in Model)
+                {
+                    <article class="recipe-card">
+
+                        <a asp-controller="Recipes"
+                           asp-action="Details"
+                           asp-route-id="@recipe.Id"
+                           class="recipe-image">
+
+                            @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                            {
+                                <img src="@recipe.ImageUrl" alt="@recipe.Title" />
+                            }
+                            else
+                            {
+                                <div class="recipe-placeholder">🍽️</div>
+                            }
+
+                            <span class="recipe-category">
+                                @(recipe.Category ?? "Recipe")
+                            </span>
+                        </a>
+
+                        <div class="recipe-content">
+
+                            <h3>
+                                <a asp-controller="Recipes"
+                                   asp-action="Details"
+                                   asp-route-id="@recipe.Id">
+                                    @recipe.Title
+                                </a>
+                            </h3>
+
+                            <p>
+                                @(string.IsNullOrEmpty(recipe.Description)
+                                    ? "Discover how to prepare this delicious dish."
+                                    : recipe.Description)
+                            </p>
+
+                            <div class="recipe-info">
+                                <span>◷ @(recipe.PrepTimeMinutes + recipe.CookTimeMinutes) min</span>
+                                <span>♧ @recipe.Servings servings</span>
+                            </div>
+
                         </div>
-                    </div>
-                </div>
+
+                        <div class="recipe-footer">
+                            <a asp-controller="Recipes"
+                               asp-action="Details"
+                               asp-route-id="@recipe.Id">
+                                View Recipe →
+                            </a>
+                        </div>
+
+                    </article>
+                }
             </div>
         }
-    </div>
+        else
+        {
+            <div class="no-recipes">
+                <div>🍽️</div>
+                <h3>No recipes found</h3>
+                <p>Try another search or add your own recipe.</p>
+
+                <a asp-controller="Recipes" asp-action="Create">
+                    Add Your First Recipe
+                </a>
+            </div>
+        }
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="dishly-footer">
+        <div class="dishly-brand">
+            <span class="brand-icon">D</span>
+            <span>DISHLY</span>
+        </div>
+        <p>Discover. Cook. Enjoy.</p>
+    </footer>
+
 </div>

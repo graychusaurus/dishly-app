@@ -1,8 +1,172 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home — Dishly";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4">
+    <!-- Hero Header -->
+    <div class="dishly-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-md-8">
+                <h1 class="fw-bold mb-3">What do you want to cook today?</h1>
+                <div class="input-group input-group-lg mb-3">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-4">🔍</span>
+                    <input id="recipeSearchInput" type="text" class="form-control border-start-0 rounded-end-pill"
+                           placeholder="Search recipe (e.g., Sinigang, Tonkotsu Ramen, Carbonara)..." />
+                </div>
+
+                <!-- Category Pills + Meal Time Dropdowns -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <button type="button" class="btn btn-dishly btn-sm category-btn active" data-category="ALL">ALL</button>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark btn-sm rounded-pill dropdown-toggle category-btn"
+                                data-bs-toggle="dropdown" data-category="Filipino Dishes">Filipino Dishes</button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item meal-filter" data-cat="Filipino Dishes" data-meal="Breakfast" href="#">Breakfast</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Filipino Dishes" data-meal="Lunch" href="#">Lunch</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Filipino Dishes" data-meal="Dinner" href="#">Dinner</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Filipino Dishes" data-meal="Snacks" href="#">Snacks</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark btn-sm rounded-pill dropdown-toggle category-btn"
+                                data-bs-toggle="dropdown" data-category="Other Asian Dishes">Other Asian Dishes</button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item meal-filter" data-cat="Other Asian Dishes" data-meal="Breakfast" href="#">Breakfast</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Other Asian Dishes" data-meal="Lunch" href="#">Lunch</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Other Asian Dishes" data-meal="Dinner" href="#">Dinner</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="Other Asian Dishes" data-meal="Snacks" href="#">Snacks</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark btn-sm rounded-pill dropdown-toggle category-btn"
+                                data-bs-toggle="dropdown" data-category="European">European</button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item meal-filter" data-cat="European" data-meal="Breakfast" href="#">Breakfast</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="European" data-meal="Lunch" href="#">Lunch</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="European" data-meal="Dinner" href="#">Dinner</a></li>
+                            <li><a class="dropdown-item meal-filter" data-cat="European" data-meal="Snacks" href="#">Snacks</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <img src="~/images/chef.png" alt="Dishly Chef" class="img-fluid" style="max-height: 230px; object-fit: contain;" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingredient-Based Meal Suggester (No AI) -->
+    <div class="dishly-card p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
+            <div>
+                <h5 class="fw-bold mb-1">🍳 Cook With What You Have</h5>
+                <small class="text-muted">Type available ingredients separated by commas (e.g., <em>chicken, garlic, soy sauce, vinegar</em>)</small>
+            </div>
+            <button id="suggestMealsBtn" type="button" class="btn btn-dishly btn-sm">Suggest Meals</button>
+        </div>
+        <input id="availableIngredientsInput" type="text" class="form-control rounded-pill px-4"
+               placeholder="Enter ingredients you have..." />
+        <div id="ingredientMatchResults" class="mt-3"></div>
+    </div>
+
+    <!-- Must Try Recipes -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">⭐ Must Try Recipes</h3>
+        <span id="activeFilterLabel" class="text-muted small">Showing: ALL</span>
+    </div>
+
+    <div id="recipesGrid" class="row g-4">
+        <!-- Sample cards; bind to your Model in real MVC usage -->
+        <div class="col-md-4 recipe-item" data-title="Pork Adobo" data-category="Filipino Dishes" data-meal="Dinner" data-ingredients="pork,soy sauce,vinegar,garlic,bay leaf">
+            <div class="dishly-card h-100 overflow-hidden">
+                <img src="~/images/adobo.jpg" class="w-100" style="height: 190px; object-fit: cover;" alt="Pork Adobo" />
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge-easy">Easy to cook</span>
+                        <span class="small fw-semibold">⭐ 4.9 • 35m</span>
+                    </div>
+                    <h5 class="fw-bold mb-1">Classic Pork Adobo</h5>
+                    <p class="text-muted small mb-2">Filipino Dishes • Dinner • 420 kcal</p>
+                    <a asp-controller="Recipes" asp-action="Details" asp-route-id="1" class="btn btn-sm btn-outline-dark rounded-pill">View Recipe</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+<script>
+    const normalize = s => s.toLowerCase().trim().replace(/s\b/, '');
+
+    function filterRecipes() {
+        const query = $('#recipeSearchInput').val().toLowerCase().trim();
+        const activeCat = $('.category-btn.active').data('category') || 'ALL';
+        const activeMeal = $('#activeFilterLabel').data('meal') || '';
+
+        $('.recipe-item').each(function () {
+            const title = ($(this).data('title') || '').toLowerCase();
+            const cat = $(this).data('category') || '';
+            const meal = $(this).data('meal') || '';
+
+            const matchesSearch = !query || title.includes(query);
+            const matchesCat = activeCat === 'ALL' || cat === activeCat;
+            const matchesMeal = !activeMeal || meal === activeMeal;
+
+            $(this).toggle(matchesSearch && matchesCat && matchesMeal);
+        });
+    }
+
+    $('#recipeSearchInput').on('input', filterRecipes);
+
+    $('.meal-filter').on('click', function (e) {
+        e.preventDefault();
+        const cat = $(this).data('cat');
+        const meal = $(this).data('meal');
+        $('.category-btn').removeClass('active btn-dishly').addClass('btn-outline-dark');
+        $(`.category-btn[data-category="${cat}"]`).removeClass('btn-outline-dark').addClass('btn-dishly active');
+        $('#activeFilterLabel').data('meal', meal).text(`Showing: ${cat} (${meal})`);
+        filterRecipes();
+    });
+
+    $('.category-btn[data-category="ALL"]').on('click', function () {
+        $('.category-btn').removeClass('active btn-dishly').addClass('btn-outline-dark');
+        $(this).removeClass('btn-outline-dark').addClass('btn-dishly active');
+        $('#activeFilterLabel').data('meal', '').text('Showing: ALL');
+        filterRecipes();
+    });
+
+    $('#suggestMealsBtn').on('click', function () {
+        const userIngs = $('#availableIngredientsInput').val()
+            .split(',').map(normalize).filter(Boolean);
+
+        if (!userIngs.length) {
+            $('#ingredientMatchResults').html('<div class="alert alert-warning py-2">Type at least one ingredient first.</div>');
+            return;
+        }
+
+        const scored = [];
+        $('.recipe-item').each(function () {
+            const title = $(this).data('title');
+            const recIngs = ($(this).data('ingredients') || '').split(',').map(normalize).filter(Boolean);
+            if (!recIngs.length) return;
+            const matched = recIngs.filter(ri => userIngs.some(ui => ri.includes(ui) || ui.includes(ri)));
+            const pct = Math.round((matched.length / recIngs.length) * 100);
+            scored.push({ title, matchedCount: matched.length, total: recIngs.length, pct });
+        });
+
+        scored.sort((a, b) => b.pct - a.pct);
+        const html = scored.map(r =>
+            `<div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <strong>${r.title}</strong>
+                <span class="badge-easy">${r.pct}% match (${r.matchedCount}/${r.total} ingredients)</span>
+            </div>`
+        ).join('');
+
+        $('#ingredientMatchResults').html(html || '<p class="text-muted">No matching recipes found.</p>');
+    });
+</script>
+}
