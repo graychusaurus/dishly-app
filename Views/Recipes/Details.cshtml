@@ -2,33 +2,53 @@
 
 @{
     ViewData["Title"] = Model.Title;
+    var filipino = ViewData["Filipino"] is true;
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to Recipes</a>
+        @if (filipino)
+        {
+            <a asp-action="Index" asp-route-query="@Context.Request.Query["query"]" asp-fragment="filipino" class="btn btn-outline-secondary">&larr; Filipino Recipes</a>
+        }
+        else
+        {
+        <a asp-action="Index" asp-route-query="@Context.Request.Query["query"]" class="btn btn-outline-secondary">&larr; Back to Recipes</a>
 
         <!-- Save to Favorites Button -->
         <form asp-controller="Favorite" asp-action="Toggle" method="post">
             <input type="hidden" name="recipeId" value="@Model.Id" />
             <button type="submit" class="btn btn-outline-warning">★ Save / Remove Favorite</button>
         </form>
+        }
     </div>
 
     <div class="card shadow-sm p-4">
         <h2>@Model.Title <span class="badge bg-secondary fs-6">@Model.Category</span></h2>
+        @if (filipino && Model.Id > 0)
+        {
+            <p>Prep time: @(ViewData["PrepTime"] is string { Length: > 0 } prep ? prep : "Not provided")
+                | Cook time: @(ViewData["CookTime"] is string { Length: > 0 } cook ? cook : "Not provided")</p>
+        }
+        else
+        {
         <p class="text-muted">@Model.Description</p>
         <p><strong>Prep Time:</strong> @Model.PrepTimeMinutes mins | <strong>Cook Time:</strong> @Model.CookTimeMinutes
             mins | <strong>Servings:</strong> @Model.Servings</p>
+        }
 
             @if (!string.IsNullOrEmpty(Model.ImageUrl))
             {
-                <img src="@Model.ImageUrl" class="img-fluid rounded mb-4" style="max-height: 350px; object-fit: cover;" />
+                <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid rounded mb-4" style="max-height: 350px; object-fit: cover;" />
             }
 
             <div class="row mt-3">
                 <div class="col-md-5">
                     <h4>Ingredients</h4>
+                    @if (filipino && !Model.Ingredients.Any())
+                    {
+                        <p>Ingredients not provided.</p>
+                    }
                     <ul class="list-group">
                         @foreach (var ing in Model.Ingredients)
                         {
@@ -51,6 +71,10 @@
 
                 <div class="col-md-7">
                     <h4>Instructions</h4>
+                    @if (filipino && !Model.Steps.Any())
+                    {
+                        <p>Instructions not provided.</p>
+                    }
                     <ol class="list-group list-group-numbered">
                         @foreach (var step in Model.Steps)
                         {

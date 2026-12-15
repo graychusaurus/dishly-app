@@ -1,3 +1,11 @@
+document.querySelectorAll('.flash').forEach(notification => {
+    const dismiss = () => notification.remove();
+    notification.querySelector('.btn-close').addEventListener('click', dismiss);
+    if (notification.classList.contains('alert-success')) {
+        setTimeout(dismiss, 3000);
+    }
+});
+
 // Text-to-Speech function for AI voice
 function speakText(text) {
     if ('speechSynthesis' in window) {

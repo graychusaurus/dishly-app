@@ -3,10 +3,14 @@
     ViewData["Title"] = "Shopping List";
 }
 
-<div style="padding: 40px 20px; max-width: 600px; margin: 0 auto;">
+<div class="editor">
     <h1 style="color: white; margin-bottom: 20px;">Shopping List</h1>
     
-    @if (!Model.Any())
+    @if (Model == null)
+    {
+        <a asp-action="Index" class="btn btn-primary">Reload shopping list</a>
+    }
+    else if (!Model.Any())
     {
         <div
             style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using DishlyApp.Data;
 using DishlyApp.Models;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace DishlyApp.Controllers
 {
@@ -10,15 +11,111 @@ namespace DishlyApp.Controllers
     {
         private readonly ApplicationDbContext _context;
 
-        public RecipesController(ApplicationDbContext context)
+        private readonly IHttpClientFactory _clients;
+        private readonly IConfiguration _configuration;
+
+        public RecipesController(ApplicationDbContext context, IHttpClientFactory clients, IConfiguration configuration)
         {
             _context = context;
+            _clients = clients;
+            _configuration = configuration;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Filipino(int? id, string? query)
+        {
+            if (id == null) return RedirectToAction("Index", new { query });
+
+            var recipe = FilipinoRecipes.All.FirstOrDefault(r => r.Id == id);
+            if (recipe == null && id > 0)
+                recipe = (await LoadFilipino(id)).FirstOrDefault();
+
+            if (recipe == null)
+            {
+                TempData["Warning"] = "This recipe is unavailable. Please try again later.";
+                return RedirectToAction("Index", new { query });
+            }
+
+            ViewData["CurrentFilter"] = query;
+            ViewData["Filipino"] = true;
+            return View("Details", recipe);
+        }
+
+        private async Task<List<Recipe>> LoadFilipino(int? id = null)
+        {
+            var key = _configuration["TheMealDB:ApiKey"];
+            if (string.IsNullOrWhiteSpace(key)) return [];
+
+            var endpoint = id.HasValue ? $"lookup.php?i={id}" : "filter.php?a=Filipino";
+            try
+            {
+                using var client = _clients.CreateClient("TheMealDB");
+                var response = await client.GetFromJsonAsync<JsonElement>(
+                    $"{Uri.EscapeDataString(key)}/{endpoint}", HttpContext.RequestAborted);
+                if (response.ValueKind != JsonValueKind.Object ||
+                    !response.TryGetProperty("meals", out var meals) || meals.ValueKind != JsonValueKind.Array)
+                    return [];
+
+                var recipes = new List<Recipe>();
+                foreach (var meal in meals.EnumerateArray())
+                {
+                    if (meal.ValueKind != JsonValueKind.Object) continue;
+                    string Field(string name) => meal.TryGetProperty(name, out var value)
+                        ? value.ToString().Trim() : "";
+
+                    if (!int.TryParse(Field("idMeal"), out var mealId)) continue;
+                    var recipe = new Recipe
+                    {
+                        Id = mealId,
+                        Title = Field("strMeal") is { Length: > 0 } title ? title : "Untitled recipe",
+                        ImageUrl = Field("strMealThumb"),
+                        Category = Field("strCategory")
+                    };
+                    if (!id.HasValue)
+                    {
+                        // The summary feed omits categories for these dishes.
+                        if (string.IsNullOrEmpty(recipe.Category))
+                            recipe.Category = recipe.Title switch
+                            {
+                                "Bistek" or "Beef Asado" or "Beef Caldereta" or "Beef Mechado" => "Beef",
+                                "Tortang Talong" or "Crispy Eggplant" or "Eggplant Adobo"
+                                    or "Grilled eggplant with coconut milk" => "Vegetables",
+                                _ => "Filipino"
+                            };
+                        recipes.Add(recipe);
+                        continue;
+                    }
+
+                    // Lookup accepts any meal ID, including dishes from other countries.
+                    if (mealId != id || !Field("strArea").Equals("Filipino", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    for (var i = 1; i <= 20; i++)
+                    {
+                        var name = Field($"strIngredient{i}");
+                        if (name.Length > 0)
+                            recipe.Ingredients.Add(new Ingredient { Name = name, Quantity = Field($"strMeasure{i}") });
+                    }
+                    foreach (var line in Field("strInstructions").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        recipe.Steps.Add(new Step { Instruction = line });
+
+                    ViewData["PrepTime"] = Field("strPrepTime");
+                    ViewData["CookTime"] = Field("strCookTime");
+                    recipes.Add(recipe);
+                }
+                return recipes;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
+            {
+                return [];
+            }
         }
 
         // GET: /Recipes
         public async Task<IActionResult> Index(string? query)
         {
-            var recipeQuery = _context.Recipes.AsQueryable();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var recipeQuery = _context.Recipes.Where(r => userId != null && r.UserId == userId);
             var searchTerm = query?.Trim();
             if (!string.IsNullOrEmpty(searchTerm))
             {
@@ -35,7 +132,15 @@ namespace DishlyApp.Controllers
                 .Include(r => r.Steps)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
-            return View(recipes);
+            var live = await LoadFilipino();
+            ViewData["FeedUnavailable"] = live.Count == 0;
+            var filipino = live.Concat(FilipinoRecipes.All)
+                .Where(r => string.IsNullOrEmpty(searchTerm)
+                    || r.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+                    || r.Category?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true
+                    || "Filipino".Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(r => r.Title).ToList();
+            return View((recipes, filipino));
         }
 
         // GET: /Recipe/Details/5

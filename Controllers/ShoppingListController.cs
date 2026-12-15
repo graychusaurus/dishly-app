@@ -12,9 +12,12 @@ namespace DishlyApp.Controllers
     {
         private readonly ApplicationDbContext _context;
 
-        public ShoppingListController(ApplicationDbContext context)
+        private readonly ILogger<ShoppingListController> _logger;
+
+        public ShoppingListController(ApplicationDbContext context, ILogger<ShoppingListController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // GET: /ShoppingList
@@ -32,21 +35,53 @@ namespace DishlyApp.Controllers
         // POST: /ShoppingList/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(string itemName, string? quantity)
+        public async Task<IActionResult> Create(string? itemName, string? quantity)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!string.IsNullOrWhiteSpace(itemName) && !string.IsNullOrEmpty(userId))
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+
+            itemName = itemName?.Trim();
+            quantity = string.IsNullOrWhiteSpace(quantity) ? null : quantity.Trim();
+            if (string.IsNullOrEmpty(itemName))
+                return Notify("Error", "Ingredient name is required.");
+            if (itemName.Length > 100)
+                return Notify("Error", "Ingredient name is too long. Use up to 100 characters.");
+            if (quantity?.Length > 50)
+                return Notify("Error", "Quantity is too long. Use up to 50 characters.");
+
+            try
             {
+                var duplicate = await _context.ShoppingLists.AnyAsync(s =>
+                    s.UserId == userId && !s.IsPurchased &&
+                    s.ItemName.ToLower() == itemName.ToLower() &&
+                    (s.Quantity ?? "").ToLower() == (quantity ?? "").ToLower());
+                if (duplicate) return Notify("Warning", "Already on your list!");
+
                 var item = new ShoppingList
                 {
-                    ItemName = itemName.Trim(),
-                    Quantity = quantity?.Trim(),
+                    ItemName = itemName,
+                    Quantity = quantity,
                     IsPurchased = false,
                     UserId = userId
                 };
                 _context.ShoppingLists.Add(item);
                 await _context.SaveChangesAsync();
+                return Notify("Success", "Added to list!");
             }
+            catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException
+                or TimeoutException || ex.InnerException is System.Data.Common.DbException)
+            {
+                _logger.LogError(ex, "Failed to add shopping list item");
+                // Avoid a second database request while the connection may be down.
+                TempData["Error"] = "Unable to add item. Please try again.";
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Index");
+            }
+        }
+
+        private IActionResult Notify(string level, string message)
+        {
+            TempData[level] = message;
             return RedirectToAction(nameof(Index));
         }
 

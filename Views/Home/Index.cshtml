@@ -1,8 +1,15 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <h1>What's cooking today?</h1>
+    <form asp-controller="Recipes" asp-action="Index" method="get" class="input-group">
+        <input class="form-control" name="query" aria-label="Search recipes" placeholder="Recipe or category" />
+        <button class="btn btn-primary">Search</button>
+    </form>
+</section>
+<div class="shortcuts">
+    <a asp-controller="Recipes" asp-action="Index">Browse recipes</a>
+    <a asp-controller="Favorite" asp-action="Index">My favorites</a>
+    <a asp-controller="ShoppingList" asp-action="Index">Shopping list</a>
 </div>
