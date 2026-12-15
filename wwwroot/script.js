@@ -1,3 +1,11 @@
+// Clear the previous sign-in error when the user corrects either credential.
+const loginForm = document.querySelector('.auth form#account');
+loginForm?.addEventListener('input', event => {
+    if (event.target.matches('input[type="email"], input[type="password"]')) {
+        loginForm.querySelector('.validation-summary-errors')?.remove();
+    }
+});
+
 document.querySelectorAll('.flash').forEach(notification => {
     const dismiss = () => notification.remove();
     notification.querySelector('.btn-close').addEventListener('click', dismiss);

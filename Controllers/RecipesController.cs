@@ -4,6 +4,7 @@ using DishlyApp.Data;
 using DishlyApp.Models;
 using System.Security.Claims;
 using System.Text.Json;
+using SkiaSharp;
 
 namespace DishlyApp.Controllers
 {
@@ -168,42 +169,60 @@ namespace DishlyApp.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            Recipe recipe,
-            List<string> ingredientNames,
-            List<string> ingredientQuantities,
-            List<string> stepInstructions)
+            [Bind("Title,Description,Category")] Recipe recipe,
+            List<string?> ingredientNames,
+            List<string?> ingredientQuantities,
+            List<string?> stepInstructions,
+            IFormFile? photo)
         {
             recipe.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             recipe.CreatedAt = DateTime.UtcNow;
 
-            if (ingredientNames != null && ingredientQuantities != null)
-            {
-                for (int i = 0; i < ingredientNames.Count; i++)
-                {
-                    if (!string.IsNullOrWhiteSpace(ingredientNames[i]))
-                    {
-                        recipe.Ingredients.Add(new Ingredient
-                        {
-                            Name = ingredientNames[i].Trim(),
-                            Quantity = i < ingredientQuantities.Count ? ingredientQuantities[i]?.Trim() ?? "" : ""
-                        });
-                    }
-                }
-            }
+            if (string.IsNullOrWhiteSpace(recipe.Description))
+                ModelState.AddModelError(nameof(recipe.Description), "Description is required.");
 
-            if (stepInstructions != null)
+            if (recipe.Category != null && !Recipe.Categories.Contains(recipe.Category))
+                ModelState.AddModelError(nameof(recipe.Category), "Choose a category from the list.");
+
+            for (int i = 0; i < Math.Max(ingredientNames.Count, ingredientQuantities.Count); i++)
             {
-                int stepNum = 1;
-                foreach (var instruction in stepInstructions)
+                var name = ingredientNames.ElementAtOrDefault(i)?.Trim() ?? "";
+                var quantity = ingredientQuantities.ElementAtOrDefault(i)?.Trim() ?? "";
+                if (name.Length == 0 && quantity.Length == 0) continue;
+                if (name.Length == 0 || quantity.Length == 0)
                 {
-                    if (!string.IsNullOrWhiteSpace(instruction))
-                    {
-                        recipe.Steps.Add(new Step
-                        {
-                            StepNumber = stepNum++,
-                            Instruction = instruction.Trim()
-                        });
-                    }
+                    ModelState.AddModelError($"Ingredients[{i}]", $"Ingredient {i + 1} needs both a name and a quantity.");
+                    continue;
+                }
+                if (name.Length > 100 || quantity.Length > 50)
+                {
+                    ModelState.AddModelError($"Ingredients[{i}]", $"Ingredient {i + 1} allows 100 characters for the name and 50 for the quantity.");
+                    continue;
+                }
+                recipe.Ingredients.Add(new Ingredient { Name = name, Quantity = quantity });
+            }
+            if (recipe.Ingredients.Count < 2)
+                ModelState.AddModelError("Ingredients", "Add at least 2 ingredients with quantities.");
+
+            foreach (var instruction in stepInstructions)
+            {
+                if (string.IsNullOrWhiteSpace(instruction)) continue;
+                recipe.Steps.Add(new Step { StepNumber = recipe.Steps.Count + 1, Instruction = instruction.Trim() });
+            }
+            if (recipe.Steps.Count < 2)
+                ModelState.AddModelError("Steps", "Add at least 2 cooking steps.");
+
+            if (photo != null)
+            {
+                if (photo.Length > 5 * 1024 * 1024)
+                    ModelState.AddModelError("photo", "Choose a photo up to 5 MB.");
+                else if (!ModelState.IsValid)
+                    ModelState.AddModelError("photo", "Please select your photo again after correcting the form.");
+                else
+                {
+                    recipe.ImageUrl = await PreparePhoto(photo);
+                    if (recipe.ImageUrl == null)
+                        ModelState.AddModelError("photo", "Choose a valid JPG, PNG or WebP photo up to 24 megapixels.");
                 }
             }
 
@@ -214,7 +233,52 @@ namespace DishlyApp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            ViewData["Names"] = ingredientNames;
+            ViewData["Quantities"] = ingredientQuantities;
+            ViewData["Instructions"] = stepInstructions;
             return View(recipe);
+        }
+
+        private static async Task<string?> PreparePhoto(IFormFile photo)
+        {
+            if (photo.Length == 0) return null;
+            using var buffer = new MemoryStream();
+            await photo.CopyToAsync(buffer);
+            buffer.Position = 0;
+            using var codec = SKCodec.Create(buffer);
+            if (codec == null || codec.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp))
+                return null;
+
+            var info = codec.Info;
+            if (info.Width <= 0 || info.Height <= 0 || (long)info.Width * info.Height > 24_000_000)
+                return null;
+            using var original = SKBitmap.Decode(codec);
+            if (original == null) return null;
+
+            // Store a compact preview in the existing ImageUrl column, without camera metadata.
+            var scale = Math.Min(1f, 960f / Math.Max(info.Width, info.Height));
+            var width = Math.Max(1, (int)(info.Width * scale));
+            var height = Math.Max(1, (int)(info.Height * scale));
+            var origin = codec.EncodedOrigin;
+            var sideways = origin is SKEncodedOrigin.RightTop or SKEncodedOrigin.LeftBottom
+                or SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightBottom;
+            using var output = new SKBitmap(sideways ? height : width, sideways ? width : height);
+            using var canvas = new SKCanvas(output);
+            canvas.Clear(SKColors.White);
+            canvas.Translate(output.Width / 2f, output.Height / 2f);
+            canvas.RotateDegrees(origin switch {
+                SKEncodedOrigin.RightTop or SKEncodedOrigin.LeftTop => 90,
+                SKEncodedOrigin.BottomRight or SKEncodedOrigin.BottomLeft => 180,
+                SKEncodedOrigin.LeftBottom or SKEncodedOrigin.RightBottom => 270,
+                _ => 0
+            });
+            if (origin is SKEncodedOrigin.TopRight or SKEncodedOrigin.BottomLeft or SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightBottom)
+                canvas.Scale(-1, 1);
+            using var image = SKImage.FromBitmap(original);
+            canvas.DrawImage(image, SKRect.Create(-width / 2f, -height / 2f, width, height),
+                new SKSamplingOptions(SKFilterMode.Linear));
+            using var jpeg = output.Encode(SKEncodedImageFormat.Jpeg, 80);
+            return jpeg == null ? null : "data:image/jpeg;base64," + Convert.ToBase64String(jpeg.ToArray());
         }
 
         // POST: /Recipe/Delete/5

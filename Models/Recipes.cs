@@ -18,7 +18,13 @@ namespace DishlyApp.Models
 
         public string? Region { get; set; }
 
-        public string? Category { get; set; } // Hal. Breakfast, Lunch, Dessert
+        public static IReadOnlyList<string> Categories { get; } =
+        [
+            "Breakfast", "Lunch", "Dinner", "Snacks", "Desserts",
+            "Beverages", "Soups", "Salads", "Pasta"
+        ];
+
+        public string? Category { get; set; }
 
         public int PrepTimeMinutes { get; set; }
 

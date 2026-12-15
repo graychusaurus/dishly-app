@@ -88,18 +88,37 @@ namespace DishlyApp.Controllers
         // POST: /ShoppingList/TogglePurchased/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> TogglePurchased(int id)
+        public async Task<IActionResult> TogglePurchased(int id, bool? purchased)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var item = await _context.ShoppingLists
-                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+            if (purchased == null)
+                return Notify("Warning", "Refresh your shopping list and try again.");
 
-            if (item != null)
+            try
             {
-                item.IsPurchased = !item.IsPurchased;
+                var item = await _context.ShoppingLists
+                    .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+                if (item == null)
+                    return Notify("Warning", "This item is no longer on your list.");
+                if (item.IsPurchased == purchased.Value)
+                    return Notify("Warning", purchased.Value
+                        ? "This item is already checked."
+                        : "This item is already unchecked.");
+
+                item.IsPurchased = purchased.Value;
                 await _context.SaveChangesAsync();
+                return Notify("Success", item.IsPurchased
+                    ? $"{item.ItemName} marked as purchased!"
+                    : $"{item.ItemName} unchecked.");
             }
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException
+                or TimeoutException || ex.InnerException is System.Data.Common.DbException)
+            {
+                _logger.LogError(ex, "Failed to update shopping item {ItemId}", id);
+                TempData["Error"] = "Could not update the item. Please try again.";
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Index");
+            }
         }
 
         // POST: /ShoppingList/Delete/5
@@ -108,15 +127,30 @@ namespace DishlyApp.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var item = await _context.ShoppingLists
-                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
-
-            if (item != null)
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+            try
             {
+                var item = await _context.ShoppingLists
+                    .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+                if (item == null)
+                    return Notify("Warning", "This item is no longer on your list.");
+
                 _context.ShoppingLists.Remove(item);
                 await _context.SaveChangesAsync();
+                return Notify("Success", $"{item.ItemName} removed from your shopping list.");
             }
-            return RedirectToAction(nameof(Index));
+            catch (DbUpdateConcurrencyException)
+            {
+                return Notify("Warning", "This item is no longer on your list.");
+            }
+            catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException
+                or TimeoutException || ex.InnerException is System.Data.Common.DbException)
+            {
+                _logger.LogError(ex, "Failed to delete shopping item {ItemId}", id);
+                TempData["Error"] = "Could not remove the item. Please try again.";
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Index");
+            }
         }
     }
 }

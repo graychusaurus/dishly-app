@@ -32,6 +32,7 @@
                     <div style="display: flex; gap: 5px;">
                         <!-- Toggle Form -->
                         <form asp-action="TogglePurchased" asp-route-id="@item.Id" method="post">
+                            <input type="hidden" name="purchased" value="@(item.IsPurchased ? "false" : "true")" />
                             <button type="submit"
                                     style="background: rgba(76,175,80,0.2); border: 1px solid #4CAF50; color: #4CAF50; padding: 6px 12px; border-radius: 5px; cursor: pointer;">
                                 @(item.IsPurchased ? "Undo" : "Check")
@@ -39,7 +40,8 @@
                         </form>
                         
                         <!-- Delete Form -->
-                        <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                              data-item="@item.ItemName" onsubmit="return confirm('Remove ' + this.dataset.item + ' from your shopping list?')">
                             <button type="submit"
                                     style="background: rgba(244,67,54,0.2); border: 1px solid #f44336; color: #f44336; padding: 6px 12px; border-radius: 5px; cursor: pointer;">
                                 Delete

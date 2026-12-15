@@ -2,59 +2,83 @@
 
 @{
     ViewData["Title"] = "Create Recipe";
+    var names = ViewData["Names"] as List<string?> ?? new();
+    var quantities = ViewData["Quantities"] as List<string?> ?? new();
+    var instructions = ViewData["Instructions"] as List<string?> ?? new();
 }
 
 <div class="editor">
     <h1 style="color: white; margin-bottom: 20px;">Create Recipe</h1>
     
-    <form asp-action="Create" method="post" style="display: flex; flex-direction: column; gap: 15px;">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate style="display: flex; flex-direction: column; gap: 15px;">
         
         <!-- Basic Recipe Info -->
         <div>
-            <label style="color: white;">Title</label>
+            <label asp-for="Title">Title *</label>
+            <span asp-validation-for="Title" class="d-block text-danger-emphasis" role="alert"></span>
             <input asp-for="Title" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"
                    required />
         </div>
         <div>
-            <label style="color: white;">Description</label>
-            <textarea asp-for="Description"
+            <label asp-for="Description">Description *</label>
+            <span asp-validation-for="Description" class="d-block text-danger-emphasis" role="alert"></span>
+            <textarea asp-for="Description" required
                       style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"></textarea>
         </div>
         
-        <div style="display: flex; gap: 10px;">
-            <div style="flex: 1;">
-                <label style="color: white;">Cuisine</label>
-                <input asp-for="Cuisine"
-                       style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-            </div>
-            <div style="flex: 1;">
-                <label style="color: white;">Region</label>
-                <input asp-for="Region"
-                       style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+        <div>
+            <label asp-for="Category" class="form-label">Category (optional)</label>
+            <span asp-validation-for="Category" class="d-block text-danger-emphasis" role="alert"></span>
+            <select asp-for="Category" class="form-select py-2">
+                <option value="">Select a category</option>
+                @foreach (var category in DishlyApp.Models.Recipe.Categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="photo" class="form-label">Recipe photo (optional)</label>
+            @Html.ValidationMessage("photo", null, new { @class = "d-block text-danger-emphasis", role = "alert" })
+            <input id="photo" name="photo" type="file" class="form-control"
+                   accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" />
+            <div id="photo-help" class="form-text">JPG, PNG or WebP up to 5 MB.</div>
+            <div id="photo-preview" class="mt-2" hidden>
+                <img class="rounded w-100" style="max-height:260px;object-fit:contain" alt="Recipe photo preview" />
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2">Remove photo</button>
             </div>
         </div>
 
         <!-- Ingredients Section -->
-        <h3 style="color: white; margin-top: 20px;">Ingredients</h3>
+        <h3 style="color: white; margin-top: 20px;">Ingredients <small class="fs-6">(at least 2 with quantities)</small></h3>
         <div id="ingredients-container">
+            <span asp-validation-for="Ingredients" class="d-block text-danger-emphasis" role="alert"></span>
+            @for (var i = 0; i < Math.Max(2, Math.Max(names.Count, quantities.Count)); i++)
+            {
+            @Html.ValidationMessage($"Ingredients[{i}]", null, new { @class = "d-block text-danger-emphasis", role = "alert" })
             <div class="ingredient-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
-                <input type="text" name="ingredientNames" placeholder="Ingredient (e.g., Garlic)"
+                <input type="text" name="ingredientNames" value="@names.ElementAtOrDefault(i)" aria-label="Ingredient @(i + 1)" placeholder="Ingredient (e.g., Garlic)"
                        style="flex: 2; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                <input type="text" name="ingredientQuantities" placeholder="Qty (e.g., 2 cloves)"
+                <input type="text" name="ingredientQuantities" value="@quantities.ElementAtOrDefault(i)" aria-label="Quantity @(i + 1)" placeholder="Qty (e.g., 2 cloves)"
                        style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
             </div>
+            }
         </div>
         <button type="button" onclick="addIngredient()"
                 style="padding: 8px; background: rgba(255,255,255,0.1); color: white; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">+
             Add Ingredient</button>
 
             <!-- Steps Section -->
-            <h3 style="color: white; margin-top: 10px;">Steps</h3>
+            <h3 style="color: white; margin-top: 10px;">Steps <small class="fs-6">(at least 2)</small></h3>
             <div id="steps-container">
+                <span asp-validation-for="Steps" class="d-block text-danger-emphasis" role="alert"></span>
+                @for (var i = 0; i < Math.Max(2, instructions.Count); i++)
+                {
                 <div class="step-row" style="margin-bottom: 10px;">
-                    <textarea name="stepInstructions" placeholder="Step 1 instructions..."
-                              style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;"></textarea>
+                    <textarea name="stepInstructions" aria-label="Step @(i + 1)" placeholder="Step @(i + 1) instructions..."
+                              style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">@instructions.ElementAtOrDefault(i)</textarea>
                 </div>
+                }
             </div>
             <button type="button" onclick="addStep()"
                     style="padding: 8px; background: rgba(255,255,255,0.1); color: white; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">+
@@ -68,6 +92,23 @@
 
             @section Scripts {
                 <script>
+                    const photo = document.getElementById('photo');
+                    const preview = document.getElementById('photo-preview');
+                    const image = preview.querySelector('img');
+                    function showPhoto() {
+                        if (image.src) URL.revokeObjectURL(image.src);
+                        image.removeAttribute('src');
+                        const file = photo.files[0];
+                        preview.hidden = !file;
+                        if (file) image.src = URL.createObjectURL(file);
+                    }
+                    photo.addEventListener('change', showPhoto);
+                    preview.querySelector('button').addEventListener('click', () => {
+                        photo.value = '';
+                        showPhoto();
+                        photo.focus();
+                    });
+
                     function addIngredient() {
                         var container = document.getElementById('ingredients-container');
                         var row = document.createElement('div');

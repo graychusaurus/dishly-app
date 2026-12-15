@@ -22,7 +22,7 @@
     {
         var items = filipino ? Model.Filipino : Model.Mine;
         <section id="@(filipino ? "filipino" : "mine")" class="mb-4">
-        <h3 class="mb-3">@(filipino ? "Filipino Recipes" : "My Recipes")</h3>
+        <h3 class="mb-3">@(filipino ? "Available Recipes" : "My Recipes")</h3>
         @if (filipino && ViewData["FeedUnavailable"] is true)
         {
             <p role="status">Some recipes are temporarily unavailable.</p>

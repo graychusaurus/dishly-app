@@ -19,12 +19,9 @@
         var page = ViewContext.RouteData.Values["page"]?.ToString();
         var isProfilePage = page?.StartsWith("/Account/Manage/", StringComparison.OrdinalIgnoreCase) == true;
 
-        var isAuthPage = (controller == "Home" && action == "Welcome")
-                      || (controller == "Account" && (action == "Login" || action == "Register"));
-        var showNav = User.Identity?.IsAuthenticated == true && !isAuthPage;
-
         var authForm = page is "/Account/Login" or "/Account/Register";
         var welcome = controller == "Home" && action == "Welcome";
+        var showNav = User.Identity?.IsAuthenticated == true && !welcome && !authForm;
     }
 
     @if (!welcome)
